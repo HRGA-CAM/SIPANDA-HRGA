@@ -226,7 +226,11 @@ window.Views = window.Views || {};
         '<div style="display:grid;gap:24px;align-content:start">' +
         '<div class="card"><div class="card-h"><h3>Ringkasan</h3></div><div class="card-b"><div class="sum tn" id="sum"></div></div></div>' +
         '<div class="card"><div class="card-h"><h3>Foto bukti</h3><span class="muted small" id="pcount"></span></div><div class="card-b"><div class="thumbs" id="thumbs"></div>' +
-        '<div class="drop" id="drop" style="margin-top:12px">' + icon('camera') + '<div>Ambil foto / pilih gambar</div><div class="small">Dikompres otomatis · maks. 5 foto</div></div>' +
+        '<div id="drop" style="display:flex;gap:10px;margin-top:12px">' +
+        '<button type="button" class="drop" id="btnCam" style="flex:1">' + icon('camera') + '<div>Ambil foto (kamera)</div></button>' +
+        '<button type="button" class="drop" id="btnGal" style="flex:1">' + icon('image') + '<div>Pilih dari galeri</div></button></div>' +
+        '<div class="small muted" style="margin-top:6px">Dikompres otomatis · maks. 5 foto</div>' +
+        '<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>' +
         '<input type="file" id="file" accept="image/*" multiple hidden></div></div>' +
         '<div style="display:grid;gap:10px"><button class="btn teal" type="submit" data-st="Submitted">' + icon('send', 'sm') + ' Ajukan untuk verifikasi</button>' +
         '<button class="btn" type="button" id="draft">Simpan sebagai Draft</button></div></div></form>';
@@ -255,13 +259,16 @@ window.Views = window.Views || {};
         const rm = e.target.closest('[data-rm]'); if (!rm) return;
         const p = self.P.splice(+rm.dataset.rm, 1)[0]; if (p.remote) self.removed.push(p.id); drawThumbs();
       };
-      $('#drop', root).onclick = () => $('#file', root).click();
-      $('#file', root).onchange = async e => {
+      $('#btnCam', root).onclick = () => $('#fileCam', root).click();
+      $('#btnGal', root).onclick = () => $('#file', root).click();
+      const onPick = async e => {
         const files = Array.from(e.target.files).slice(0, 5 - self.P.length); e.target.value = '';
         for (const file of files) {
           try { self.P.push(await compressImage(file)); drawThumbs(); } catch (err) { toast('Gambar tidak dapat dibaca.', 'err'); }
         }
       };
+      $('#file', root).onchange = onPick;
+      $('#fileCam', root).onchange = onPick;
 
       const submit = async status => {
         const v = n => String(val(n)).trim();
